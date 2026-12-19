@@ -9,10 +9,10 @@ import StanceRail from "./StanceRail";
 import StanceSummarySheet from "./StanceSummarySheet";
 
 export default function QuizView() {
-  const zip = useAppStore((s) => s.zip);
-  const profile = useAppStore((s) => s.profile);
   const answers = useAppStore((s) => s.answers);
   const touched = useAppStore((s) => s.touched);
+  const locked = useAppStore((s) => s.locked);
+  const lockAnswer = useAppStore((s) => s.lockAnswer);
   const setStance = useAppStore((s) => s.setStance);
   const setSalience = useAppStore((s) => s.setSalience);
   const setScreen = useAppStore((s) => s.setScreen);
@@ -118,16 +118,16 @@ export default function QuizView() {
             <IssueCard
               topic={t}
               weight={weightsById.get(t.id)!}
-              zip={zip}
-              profile={profile}
               value={getPosition(answers, t.id) ?? SCORE.neutral}
               rating={getImportance(answers, t.id)}
               ratingSet={hasExplicitRating(answers, t.id)}
               touched={Boolean(touched[t.id])}
+              locked={Boolean(locked[t.id])}
               index={i}
               total={topics.length}
               onStanceChange={(v) => setStance(t.id, v)}
               onRatingChange={(v) => setSalience(t.id, v)}
+              onLock={() => lockAnswer(t.id)}
             />
           </div>
         </section>
@@ -141,7 +141,7 @@ export default function QuizView() {
               : `${remaining} issue${remaining === 1 ? "" : "s"} still at neutral default`}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Slide any bar to adjust your stance.
+            Lock in an answer to see what polls found.
           </p>
           <button
             type="button"

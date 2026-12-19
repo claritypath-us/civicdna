@@ -18,8 +18,6 @@ export interface BadgeImageInput {
   decisiveCaption: string;
   spectrumHeadline: string;
   tiltText: string;
-  zip: string;
-  cohort: string;
   bubbles: BadgeBubble[];
   /** Categories the respondent left entirely blank, for an honest footnote. */
   missingCategories: Category[];
@@ -307,7 +305,7 @@ function zones(): {
 export async function renderBadgeImage(
   input: BadgeImageInput,
 ): Promise<Blob | null> {
-  const { badge, decisiveCaption, spectrumHeadline, tiltText, zip, cohort, bubbles, missingCategories } =
+  const { badge, decisiveCaption, spectrumHeadline, tiltText, bubbles, missingCategories } =
     input;
 
   const canvas = document.createElement("canvas");
@@ -435,9 +433,6 @@ export async function renderBadgeImage(
   // Footer
   ctx.fillStyle = "#94a3b8";
   ctx.font = `500 28px ${sans}`;
-  const context = [zip ? `ZIP ${zip}` : "", cohort].filter(Boolean).join("  ·  ");
-  if (context) ctx.fillText(context, W / 2, 1050);
-
   ctx.font = `500 26px ${sans}`;
   ctx.fillStyle = "#64748b";
   ctx.fillText(decisiveCaption, W / 2, 1100);

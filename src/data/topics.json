@@ -1,20 +1,22 @@
 {
   "meta": {
-    "schemaVersion": 3,
-    "totalTopics": 23,
+    "schemaVersion": 4,
+    "totalTopics": 25,
     "scale": {
       "min": 0,
       "max": 100,
       "neutral": 50
     },
-    "dataStatus": "Benchmarks attached from cited national surveys (Pew Research Center, Gallup, Quinnipiac, AP-NORC, YouGov, Chicago Council on Global Affairs, Annenberg APPC, BPC, PDK). Each nationalAvg is the % of the national public endorsing the right-anchor (more collective/regulated/coordinated) pole of that issue's spectrum. Demographic cells a survey does not publish are null by design — they are never estimated. Every figure traces to the cited source, field dates and question.",
+    "dataStatus": "Figures from cited national surveys. nationalAvg is the % of respondents giving the answer described in `finding`; it is not a position on the slider scale and must never be subtracted from one. Several findings are only proxies for the topic's right-hand pole (see docs/topic-audit.md). `groups` lists only the subgroup figures on hand, labelled with the source's own categories.",
     "geographicScope": "United States civic attitudes with global issues included",
     "scaleNote": "neutral MUST be the exact midpoint of min..max, or decisiveness becomes asymmetric.",
     "anchorNote": "leftAnchorLabel/rightAnchorLabel are the poles of THIS ISSUE'S policy spectrum, not political left/right. Orientation is a scoring invariant: rightAnchorLabel is always the more collective/regulated/publicly-coordinated pole. Flipping one topic silently corrupts the composite index.",
     "migrations": [
       "v1->v2: topic id `universal-healthcare` renamed to `healthcare-system` (identical construct and anchor orientation). Stored answers are remapped in the persisted store migration.",
       "v1->v2: topic `trade-offshoring` has no successor in the v2 framework and is retained with topicStatus 'archived'. Historical answers keep their original meaning but no longer contribute to the composite.",
-      "v2->v3: real survey benchmarks attached (nationalAvg + demographicSplits + source) for every active topic. Demographic split cells are now nullable: `null` means the cited survey did not publish that subgroup, and is shown as 'not reported' rather than estimated. nationalAvg remains the % leaning toward the right anchor."
+      "v2->v3: real survey benchmarks attached (nationalAvg + demographicSplits + source) for every active topic. Demographic split cells are now nullable: `null` means the cited survey did not publish that subgroup, and is shown as 'not reported' rather than estimated. nationalAvg remains the % leaning toward the right anchor.",
+      "v3->v4: `demographicSplits` replaced by `finding` + `groups`; ZIP and demographic profile removed.",
+      "2026-12: added `ai-chip-export-controls`; revived `trade-offshoring` (same id and anchors, so stored answers keep their meaning); `abortion-policy` replaces `social-rights-and-personal-autonomy` (different construct, so a new id; the old one is archived); Iran and Israel poll questions refreshed."
     ]
   },
   "topics": [
@@ -26,13 +28,34 @@
       "leftAnchorLabel": "Minimal AI Regulation",
       "rightAnchorLabel": "Comprehensive AI Oversight",
       "nationalAvg": 74,
-      "demographicSplits": {
-        "gender": { "men": 72, "women": 75 },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": 74, "_80to150k": 77, "gt150k": 75 },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "Quinnipiac University Poll 'The Age of Artificial Intelligence' (fielded Mar 19–23, 2026, n=1,397): 74% say the government is not doing enough to regulate the use of AI. Income cells approximate Quinnipiac's <$50K/50–100K/100–200K/$200K+ buckets. https://poll.qu.edu/poll-release?releaseid=3955",
+      "finding": "say the government is not doing enough to regulate the use of AI (Mar 2026)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 72
+        },
+        {
+          "label": "Women",
+          "value": 75
+        },
+        {
+          "label": "Income under $50K",
+          "value": 74
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 74
+        },
+        {
+          "label": "Income $100K–$200K",
+          "value": 77
+        },
+        {
+          "label": "Income over $200K",
+          "value": 75
+        }
+      ],
+      "source": "Quinnipiac University Poll 'The Age of Artificial Intelligence' (fielded Mar 19–23, 2026, n=1,397): 74% say the government is not doing enough to regulate the use of AI. https://poll.qu.edu/poll-release?releaseid=3955",
       "weight": 1.4,
       "topicStatus": "emerging",
       "activeFrom": null,
@@ -52,13 +75,42 @@
       "leftAnchorLabel": "Unrestricted Automation",
       "rightAnchorLabel": "Strong Worker Protection",
       "nationalAvg": 50,
-      "demographicSplits": {
-        "gender": { "men": 53, "women": 47 },
-        "race": { "white": 50, "black": 50, "hispanic": 53, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": 48, "_80to150k": null, "gt150k": 63 },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "YouGov 'AI Effects on the Job Market' (fielded Mar 9–16, 2023, n=2,000): 50% say the government should regulate the use of AI in the workplace. Income cells approximate YouGov's <$50K/50–100K/$100K+ buckets. https://docs.cdn.yougov.com/0jv1wfqlmo/results_AI%20Effects%20on%20Job%20Market.pdf",
+      "finding": "say the government should regulate the use of AI in the workplace (Mar 2023)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 53
+        },
+        {
+          "label": "Women",
+          "value": 47
+        },
+        {
+          "label": "White",
+          "value": 50
+        },
+        {
+          "label": "Black",
+          "value": 50
+        },
+        {
+          "label": "Hispanic",
+          "value": 53
+        },
+        {
+          "label": "Income under $50K",
+          "value": 47
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 48
+        },
+        {
+          "label": "Income $100K+",
+          "value": 63
+        }
+      ],
+      "source": "YouGov 'AI Effects on the Job Market' (fielded Mar 9–16, 2023, n=2,000): 50% say the government should regulate the use of AI in the workplace. https://docs.cdn.yougov.com/0jv1wfqlmo/results_AI%20Effects%20on%20Job%20Market.pdf",
       "weight": 1.2,
       "topicStatus": "emerging",
       "activeFrom": null,
@@ -77,13 +129,34 @@
       "leftAnchorLabel": "Fast Private-Led Expansion",
       "rightAnchorLabel": "Strict Public Planning & Cost Controls",
       "nationalAvg": 65,
-      "demographicSplits": {
-        "gender": { "men": 58, "women": 72 },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": 68, "_80to150k": 69, "gt150k": 56 },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "Quinnipiac University Poll 'The Age of Artificial Intelligence' (Mar 19–23, 2026): 65% oppose the building of an AI data center in their community — the best available proxy for public/local control over data-center siting and costs. Income cells from Quinnipiac's <$50K/50–100K/100–200K/$200K+ buckets. https://poll.qu.edu/poll-release?releaseid=3955",
+      "finding": "oppose building an AI data center in their community (Mar 2026)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 58
+        },
+        {
+          "label": "Women",
+          "value": 72
+        },
+        {
+          "label": "Income under $50K",
+          "value": 66
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 68
+        },
+        {
+          "label": "Income $100K–$200K",
+          "value": 69
+        },
+        {
+          "label": "Income over $200K",
+          "value": 56
+        }
+      ],
+      "source": "Quinnipiac University Poll 'The Age of Artificial Intelligence' (Mar 19–23, 2026): 65% oppose the building of an AI data center in their community — the best available proxy for public/local control over data-center siting and costs. https://poll.qu.edu/poll-release?releaseid=3955",
       "weight": 1.1,
       "topicStatus": "emerging",
       "activeFrom": null,
@@ -97,17 +170,63 @@
       "leftAnchorLabel": "Open Crypto Markets",
       "rightAnchorLabel": "Strict Financial Regulation",
       "nationalAvg": 39,
-      "demographicSplits": {
-        "gender": { "men": 45, "women": 33 },
-        "race": { "white": 40, "black": null, "hispanic": 36, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": 45, "_80to150k": null, "gt150k": 48 },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "YouGov (fielded Mar 6–8, 2024, n=1,092): 39% say cryptocurrency should be more regulated (36% not sure; 17% no change; 8% less). Income cells approximate YouGov's <$50K/50–100K/$100K+ buckets. https://d3nkl3psvxxpe9.cloudfront.net/documents/crosstabs_Cryptocurrency_20240319.pdf",
+      "finding": "say cryptocurrency should be more regulated (Mar 2024)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 45
+        },
+        {
+          "label": "Women",
+          "value": 33
+        },
+        {
+          "label": "White",
+          "value": 40
+        },
+        {
+          "label": "Hispanic",
+          "value": 36
+        },
+        {
+          "label": "Income under $50K",
+          "value": 32
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 45
+        },
+        {
+          "label": "Income $100K+",
+          "value": 48
+        }
+      ],
+      "source": "YouGov (fielded Mar 6–8, 2024, n=1,092): 39% say cryptocurrency should be more regulated (36% not sure; 17% no change; 8% less). https://d3nkl3psvxxpe9.cloudfront.net/documents/crosstabs_Cryptocurrency_20240319.pdf",
       "weight": 0.9,
       "topicStatus": "current",
       "activeFrom": null,
       "activeUntil": null
+    },
+    {
+      "id": "ai-chip-export-controls",
+      "topicName": "AI Chip Exports",
+      "category": "technology",
+      "description": "Should U.S. companies be free to sell advanced AI chips (GPUs) abroad, including to China, or should the government tightly restrict those sales to protect national security and the U.S. lead in AI?",
+      "leftAnchorLabel": "Open Sales of Advanced Chips",
+      "rightAnchorLabel": "Strict Government Export Controls",
+      "nationalAvg": 66,
+      "finding": "support the government blocking Nvidia from selling its most advanced computer chips to Chinese companies (Dec 2026)",
+      "groups": [],
+      "source": "Washington Post-Ipsos (fielded Dec 4–8, 2026, n=2,473): 66% support, 29% oppose. https://www.washingtonpost.com/documents/f64ee61e-dce7-4c26-9ff1-b34b0820d6ac.pdf",
+      "weight": 1.1,
+      "topicStatus": "current",
+      "activeFrom": null,
+      "activeUntil": null,
+      "dimensions": [
+        "export_controls",
+        "national_security",
+        "industry_competitiveness"
+      ]
     },
     {
       "id": "digital-privacy-and-surveillance",
@@ -117,12 +236,8 @@
       "leftAnchorLabel": "Broad Data Freedom & Access",
       "rightAnchorLabel": "Strong Privacy & Surveillance Limits",
       "nationalAvg": 72,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "favor more government regulation of what companies do with customers' personal information (May 2023)",
+      "groups": [],
       "source": "Pew Research Center, 'How Americans View Data Privacy' (fielded May 15–21, 2023, n=5,101): 72% favor more government regulation of what companies can do with customers' personal information. Pew published only partisan splits for this item; 71% say they are very/somewhat concerned about government use of their data. https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/",
       "weight": 1.1,
       "topicStatus": "core",
@@ -137,12 +252,8 @@
       "leftAnchorLabel": "Platform Autonomy",
       "rightAnchorLabel": "Strong Platform Regulation",
       "nationalAvg": 51,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say the government should regulate major technology companies more (Feb 2024)",
+      "groups": [],
       "source": "Pew Research Center, 'Americans' Views of Technology Companies' (fielded Feb 7–11, 2024, n=10,133): 51% say the government should regulate major technology companies more than it does now (16% less, 31% same). 78% say social media companies have too much power in politics. Only partisan splits published. https://www.pewresearch.org/internet/2024/04/29/americans-views-of-technology-companies-2/",
       "weight": 1.1,
       "topicStatus": "core",
@@ -163,13 +274,30 @@
       "leftAnchorLabel": "Decentralized Governance & Executive Flexibility",
       "rightAnchorLabel": "Strong Institutional Checks & Broad Participation",
       "nationalAvg": 71,
-      "demographicSplits": {
-        "gender": { "men": 69, "women": 72 },
-        "race": { "white": 74, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": 74, "_80to150k": 68, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "Gallup (fielded Dec 1–20, 2023, n=1,013): 71% are dissatisfied with the way democracy is working in the U.S. (28% satisfied — record low). Income cells approximate Gallup's <$50K/50–100K/$100K+ buckets; Gallup's nonwhite aggregate is not broken out into Black/Hispanic/Asian/Native. https://news.gallup.com/poll/548120/record-low-satisfied-democracy-working.aspx",
+      "finding": "are dissatisfied with the way democracy is working in the U.S. (Dec 2023)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 69
+        },
+        {
+          "label": "Women",
+          "value": 72
+        },
+        {
+          "label": "White",
+          "value": 74
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 74
+        },
+        {
+          "label": "Income $100K+",
+          "value": 68
+        }
+      ],
+      "source": "Gallup (fielded Dec 1–20, 2023, n=1,013): 71% are dissatisfied with the way democracy is working in the U.S. (28% satisfied — record low). https://news.gallup.com/poll/548120/record-low-satisfied-democracy-working.aspx",
       "weight": 1.3,
       "topicStatus": "core",
       "activeFrom": null,
@@ -185,17 +313,13 @@
       "id": "palestine-israel-and-gaza",
       "topicName": "Israel, Palestine & Gaza",
       "category": "global",
-      "description": "What approach should the United States take toward the Israeli-Palestinian conflict, including civilian protection, humanitarian assistance, military aid, Palestinian self-determination, Israeli security, settlements, accountability, and the political future of Gaza?",
+      "description": "What approach should the United States take toward Israel and the Palestinians, including whether to keep, condition, reduce or end military aid to Israel, humanitarian assistance, Palestinian self-determination, Israeli security, and the future of Gaza? In November 2026 the President said annual military aid would end after this year, while arms sales would continue.",
       "leftAnchorLabel": "Unconditional Strategic Support for Israel",
       "rightAnchorLabel": "Conditional Aid & Strong Palestinian Self-Determination",
-      "nationalAvg": 57,
-      "demographicSplits": {
-        "gender": { "men": 55, "women": 59 },
-        "race": { "white": 59, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "Gallup (fielded Feb 2–16, 2026): 57% favor the establishment of an independent Palestinian state on the West Bank and Gaza (self-determination pole). Race limited to White vs non-white (not broken out). Compare: 41% sympathize more with the Palestinians overall. https://news.gallup.com/file/poll/702467/20260227_Israel%20Palestine.pdf",
+      "nationalAvg": 56,
+      "finding": "say U.S. military aid to Israel should be decreased or stopped altogether (Jul 2026)",
+      "groups": [],
+      "source": "Chicago Council Survey (Ipsos, fielded Jul 10–21, 2026, n=2,156): 56% say military aid to Israel should be decreased (21%) or stopped (35%); 43% kept the same or increased. Fielded before the President's November 2026 announcement about ending the aid. https://globalaffairs.org/sites/default/files/2026-10/2026%20CCS%20Israel%20Brief.pdf",
       "weight": 1.4,
       "topicStatus": "current",
       "activeFrom": null,
@@ -212,17 +336,13 @@
       "id": "iran-and-middle-east-policy",
       "topicName": "Iran & Middle East Security",
       "category": "global",
-      "description": "Should the United States prioritize military deterrence and pressure against Iran, or emphasize diplomacy, negotiated limits on nuclear capabilities, sanctions relief, and reduced military involvement in the region?",
+      "description": "How should the United States handle the war with Iran and the wider confrontation: keep up military pressure and deterrence, or end the fighting and rely on diplomacy, negotiated nuclear limits, sanctions relief and a smaller military role in the region?",
       "leftAnchorLabel": "Military Deterrence & Maximum Pressure",
       "rightAnchorLabel": "Diplomacy & Reduced Military Involvement",
-      "nationalAvg": 59,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "AP-NORC (fielded Mar 19–23, 2026): 59% say recent U.S. military actions against Iran have gone too far (26% about right, 13% not far enough) — the diplomacy/reduced-military-involvement pole. No demographic crosstabs published. https://apnorc.org/projects/most-say-the-united-states-recent-military-actions-against-iran-have-gone-too-far/",
+      "nationalAvg": 72,
+      "finding": "say ending the war with Iran should be one of the highest priorities for the next Congress (Nov 2026)",
+      "groups": [],
+      "source": "AP-NORC (fielded Nov 20–23, 2026, n=1,106): 72% say ending the war with Iran should be one of the highest priorities, 22% a lower priority, 6% not a priority. https://apnorc.org/wp-content/uploads/2026/12/AP.NORC_.-Nov-Dec-2026-Topline-.pdf",
       "weight": 1.3,
       "topicStatus": "current",
       "activeFrom": null,
@@ -242,12 +362,8 @@
       "leftAnchorLabel": "Limited U.S. Involvement",
       "rightAnchorLabel": "Sustained Support for Ukraine & European Security",
       "nationalAvg": 57,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "support U.S. military assistance to Ukraine (Feb 2026)",
+      "groups": [],
       "source": "Chicago Council on Global Affairs / Ipsos (fielded Feb 6–8, 2026): 57% support the U.S. providing military assistance to Ukraine (62% in Jul 2025). Party-only crosstabs published. 69% favor more sanctions on Russia; 65% support NATO membership for Ukraine-compatible allies' defense. https://globalaffairs.org/research/public-opinion-survey/americans-oppose-ceding-donbas-russia-amid-push-peace-deal",
       "weight": 1.2,
       "topicStatus": "current",
@@ -262,12 +378,8 @@
       "leftAnchorLabel": "Engagement & Economic Interdependence",
       "rightAnchorLabel": "Strategic Containment & Reduced Dependence",
       "nationalAvg": 71,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "have an unfavorable view of China (Mar 2026)",
+      "groups": [],
       "source": "Pew Research Center Global Attitudes (Spring 2026 U.S. wave): 71% hold an unfavorable view of China (77% in 2025, 81% in 2024). Published splits are age/ideology/party only. https://alpha.pewresearch.org/pewresearch-org/wp-content/uploads/sites/20/2026/07/pg_2026.06.15_global-views-china-2026_report.pdf",
       "weight": 1.3,
       "topicStatus": "core",
@@ -289,12 +401,37 @@
       "leftAnchorLabel": "Restrained Defense & Non-Intervention",
       "rightAnchorLabel": "Expanded Defense & Active Intervention",
       "nationalAvg": 31,
-      "demographicSplits": {
-        "gender": { "men": 30, "women": 31 },
-        "race": { "white": 28, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say U.S. national defense is not strong enough (Feb 2026)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 30
+        },
+        {
+          "label": "Women",
+          "value": 31
+        },
+        {
+          "label": "White",
+          "value": 28
+        },
+        {
+          "label": "Non-white",
+          "value": 36
+        },
+        {
+          "label": "Income under $50K",
+          "value": 34
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 33
+        },
+        {
+          "label": "Income $100K+",
+          "value": 30
+        }
+      ],
       "source": "Gallup (fielded Feb 2–16, 2026): 31% say U.S. national defense is not strong enough (50% about right, 17% stronger than needed); 27% favor acting alone militarily in a major crisis if allies decline. Gallup's nonwhite aggregate is not broken out into Black/Hispanic/Asian/Native. https://news.gallup.com/file/poll/702827/2026_03_05_U.S.%20Global%20Strength%20Perceptions%20Topline%20and%20Tabs.pdf",
       "weight": 1.1,
       "topicStatus": "core",
@@ -309,12 +446,8 @@
       "leftAnchorLabel": "Open Immigration & Expanded Legal Entry",
       "rightAnchorLabel": "Strict Border Enforcement & Restricted Entry",
       "nationalAvg": 29,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say immigration should be decreased (Jun 2026)",
+      "groups": [],
       "source": "Gallup (fielded Jun 1–15, 2026): 29% say immigration should be decreased (35% keep at present level, 31% increased; down from 55% decrease in 2024). 73% say immigration is a good thing for the country. Party-only crosstabs published. Direction cross-check: 56% favor expanding the border wall (Pew, Jun 2025). https://news.gallup.com/poll/712289/americans-support-immigration-down-strong.aspx",
       "weight": 1.3,
       "topicStatus": "current",
@@ -329,12 +462,8 @@
       "leftAnchorLabel": "Market-Led Climate Adaptation",
       "rightAnchorLabel": "Aggressive Public Climate Action",
       "nationalAvg": 68,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "favor taxing corporations based on their carbon emissions (Oct 2024)",
+      "groups": [],
       "source": "Pew Research Center (fielded Oct 21–27, 2024, n=9,593): 68% favor taxing corporations based on the amount of carbon emissions they produce (61% favor requiring power plants to eliminate carbon emissions by 2040). Pew publishes party-only splits for these items. https://www.pewresearch.org/science/2024/12/09/how-americans-view-climate-change-and-policies-to-address-the-issue/",
       "weight": 1.3,
       "topicStatus": "core",
@@ -355,12 +484,8 @@
       "leftAnchorLabel": "Energy Abundance & Market Choice",
       "rightAnchorLabel": "Planned Clean-Energy Transition",
       "nationalAvg": 64,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say expanding wind, solar and hydrogen should be the higher energy priority (May 2024)",
+      "groups": [],
       "source": "Pew Research Center (fielded May 13–19, 2024, n=8,638): 64% say expanding wind, solar and hydrogen production should be the more important energy priority for the country (35% say oil, coal and gas). Party-by-generation splits published only. https://www.pewresearch.org/science/2024/06/27/views-on-energy-development-in-the-u-s/",
       "weight": 1.1,
       "topicStatus": "core",
@@ -381,13 +506,9 @@
       "leftAnchorLabel": "Market Adjustment & Fiscal Restraint",
       "rightAnchorLabel": "Active Government Price & Income Intervention",
       "nationalAvg": 65,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "YouGov (fielded Aug 16–19, 2024, n=1,143): 65% support capping increases on food and grocery prices (government price-control pole). Party-only splits published. Direction cross-check: 61% blame large corporations seeking maximum profits for inflation 'a lot' (YouGov). https://yougov.com/en-us/articles/50369-kamala-harris-economic-platform-resonates-across-party-lines",
+      "finding": "support capping price increases on food and groceries (Aug 2024)",
+      "groups": [],
+      "source": "YouGov (fielded Aug 16–19, 2024, n=1,143): 65% support capping increases on food and grocery prices (government price-control pole). Party-only splits published. https://yougov.com/en-us/articles/50369-kamala-harris-economic-platform-resonates-across-party-lines",
       "weight": 1.3,
       "topicStatus": "current",
       "activeFrom": null,
@@ -401,12 +522,8 @@
       "leftAnchorLabel": "Private Housing Markets & Deregulation",
       "rightAnchorLabel": "Public Housing & Strong Housing Intervention",
       "nationalAvg": 66,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say the federal government is very or somewhat responsible for ensuring families have decent, affordable housing (May 2024)",
+      "groups": [],
       "source": "Bipartisan Policy Center / National Housing Conference via Morning Consult (2024, n=2,045): 66% say the federal government is very (36%) or somewhat (30%) responsible for ensuring families have safe, decent, affordable housing; 74% call the lack of affordable homes a significant problem. Party-only splits published. https://bipartisanpolicy.org/blog/opinions-on-housing-affordability-poll",
       "weight": 1.2,
       "topicStatus": "core",
@@ -421,12 +538,8 @@
       "leftAnchorLabel": "Low Taxes & Limited Redistribution",
       "rightAnchorLabel": "Progressive Taxation & Strong Redistribution",
       "nationalAvg": 61,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "are bothered a lot that some wealthy people don't pay their fair share of federal taxes (Jan 2026)",
+      "groups": [],
       "source": "Pew Research Center (fielded Jan 20–26, 2026, n=8,512): 61% say the feeling that some wealthy people don't pay their fair share in federal taxes bothers them a lot (60% say this about corporations). Party-only splits published. https://www.pewresearch.org/short-reads/2026/04/06/top-tax-frustrations-for-americans-feeling-that-some-wealthy-people-corporations-dont-pay-fair-share/",
       "weight": 1.2,
       "topicStatus": "core",
@@ -441,12 +554,25 @@
       "leftAnchorLabel": "Employer Flexibility",
       "rightAnchorLabel": "Strong Collective Worker Power",
       "nationalAvg": 68,
-      "demographicSplits": {
-        "gender": { "men": 63, "women": 67 },
-        "race": { "white": 61, "black": null, "hispanic": null, "asian": null, "native": null },
-        "income": { "lt40k": 72, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "approve of labor unions (Aug 2025)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 63
+        },
+        {
+          "label": "Women",
+          "value": 67
+        },
+        {
+          "label": "White",
+          "value": 61
+        },
+        {
+          "label": "Income under $40K",
+          "value": 72
+        }
+      ],
       "source": "Gallup Work & Education (fielded Aug 1–20, 2025): 68% approve of labor unions, fifth straight year in the 67–71% range. Gender (2020), race-vs-nonwhite (2019) and <$40K income (2021) cells are from earlier Gallup waves of the same question; nonwhite is not broken out. https://news.gallup.com/poll/694472/labor-union-approval-relatively-steady.aspx",
       "weight": 1,
       "topicStatus": "core",
@@ -461,12 +587,37 @@
       "leftAnchorLabel": "Private Market Healthcare",
       "rightAnchorLabel": "Universal Publicly Guaranteed Coverage",
       "nationalAvg": 66,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": 59, "black": 85, "hispanic": 75, "asian": 78, "native": null },
-        "income": { "lt40k": 77, "_40to80k": null, "_80to150k": null, "gt150k": 61 },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
+      "finding": "say the federal government is responsible for making sure all Americans have health coverage (Nov 2025)",
+      "groups": [
+        {
+          "label": "White",
+          "value": 59
+        },
+        {
+          "label": "Black",
+          "value": 85
+        },
+        {
+          "label": "Hispanic",
+          "value": 75
+        },
+        {
+          "label": "Asian",
+          "value": 78
+        },
+        {
+          "label": "Lower income",
+          "value": 77
+        },
+        {
+          "label": "Middle income",
+          "value": 62
+        },
+        {
+          "label": "Upper income",
+          "value": 61
+        }
+      ],
       "source": "Pew Research Center (fielded Nov 17–30, 2025, n=10,357): 66% say the federal government has a responsibility to make sure all Americans have health care coverage (35% favor a single national government-run insurance program). Asian cell is English-speakers only; income cells map Pew's lower/upper terciles to <$40K/$150K+. https://www.pewresearch.org/short-reads/2025/12/10/most-americans-say-government-has-a-responsibility-to-ensure-health-care-coverage/",
       "weight": 1.2,
       "topicStatus": "core",
@@ -481,13 +632,22 @@
       "leftAnchorLabel": "School Choice & Decentralized Control",
       "rightAnchorLabel": "Strong Public Education & Central Standards",
       "nationalAvg": 61,
-      "demographicSplits": {
-        "gender": { "men": null, "women": null },
-        "race": { "white": null, "black": 70, "hispanic": 70, "asian": null, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": 51 }
-      },
-      "source": "PDK Poll (fielded Mar–Apr 2024, n=1,050): 61% prefer a candidate for office who favors increased funding for the public schools (29% maintain funding, 8% cut). PDK background: ~7 in 10 Black and Hispanic adults prefer the increased-funding candidate; rural residents 51%. https://pdkpoll.org/2024-poll-results/",
+      "finding": "prefer a candidate who favors more funding for public schools (2024)",
+      "groups": [
+        {
+          "label": "Black",
+          "value": 70
+        },
+        {
+          "label": "Hispanic",
+          "value": 70
+        },
+        {
+          "label": "Rural",
+          "value": 51
+        }
+      ],
+      "source": "PDK Poll (fielded Jun 21–Jul 1, 2024, n=1,009): 61% prefer a candidate for office who favors increased funding for the public schools (29% maintain funding, 8% cut). PDK background: ~7 in 10 Black and Hispanic adults prefer the increased-funding candidate; rural residents 51%. https://pdkpoll.org/2024-poll-results/",
       "weight": 1,
       "topicStatus": "core",
       "activeFrom": null,
@@ -501,15 +661,57 @@
       "leftAnchorLabel": "Maximum Personal Autonomy",
       "rightAnchorLabel": "Greater Public Regulation & Traditional Social Norms",
       "nationalAvg": 42,
-      "demographicSplits": {
-        "gender": { "men": 45, "women": 40 },
-        "race": { "white": 40, "black": 27, "hispanic": 41, "asian": 24, "native": null },
-        "income": { "lt40k": null, "_40to80k": 41, "_80to150k": 31, "gt150k": null },
-        "urbanicity": { "urban": null, "suburban": null, "rural": null }
-      },
-      "source": "Proxied by abortion attitudes (the clearest tracked personal-autonomy issue). Gallup 'Pro-Choice or Pro-Life' Demographic Table (May 1–17, 2026): 42% identify as pro-life — the restrictive pole. Gender and income cells from Gallup (income approximates <$50K/50–100K/$100K+ buckets); race cells from Pew abortion report (Apr 8–14, 2024), % who say abortion should be illegal in all or most cases. https://news.gallup.com/poll/244709/pro-choice-pro-life-2018-demographic-tables.aspx",
+      "finding": "identify as \"pro-life\" on abortion (May 2026)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 45
+        },
+        {
+          "label": "Women",
+          "value": 40
+        },
+        {
+          "label": "Income under $50K",
+          "value": 49
+        },
+        {
+          "label": "Income $50K–$100K",
+          "value": 41
+        },
+        {
+          "label": "Income $100K+",
+          "value": 31
+        }
+      ],
+      "source": "Proxied by abortion attitudes (the clearest tracked personal-autonomy issue). Gallup 'Pro-Choice or Pro-Life' Demographic Table (May 1–17, 2026): 42% identify as pro-life — the restrictive pole. Gender and income figures from the same table. https://news.gallup.com/poll/244709/pro-choice-pro-life-2018-demographic-tables.aspx",
       "weight": 1.2,
-      "topicStatus": "core",
+      "topicStatus": "archived",
+      "activeFrom": null,
+      "activeUntil": null
+    },
+    {
+      "id": "abortion-policy",
+      "topicName": "Abortion",
+      "category": "social",
+      "description": "Should abortion be left to personal choice, or restricted by law?",
+      "leftAnchorLabel": "Abortion Left to Personal Choice",
+      "rightAnchorLabel": "Abortion Restricted by Law",
+      "nationalAvg": 38,
+      "finding": "say abortion should be illegal in all or most cases (Jan 2026)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 44
+        },
+        {
+          "label": "Women",
+          "value": 34
+        }
+      ],
+      "source": "Pew Research Center (fielded Jan 20–26, 2026, n=8,512): 38% say illegal in all or most cases, 60% legal. https://www.pewresearch.org/politics/2026/03/12/majority-of-americans-continue-to-say-abortion-should-be-legal-in-all-or-most-cases/",
+      "weight": 1.2,
+      "topicStatus": "current",
       "activeFrom": null,
       "activeUntil": null
     },
@@ -521,12 +723,45 @@
       "leftAnchorLabel": "Broad Firearm Access",
       "rightAnchorLabel": "Strict Firearm Regulation",
       "nationalAvg": 58,
-      "demographicSplits": {
-        "gender": { "men": 51, "women": 64 },
-        "race": { "white": 51, "black": 77, "hispanic": 68, "asian": 74, "native": null },
-        "income": { "lt40k": null, "_40to80k": null, "_80to150k": null, "gt150k": null },
-        "urbanicity": { "urban": 72, "suburban": 60, "rural": 41 }
-      },
+      "finding": "say gun laws should be stricter (Jun 2023)",
+      "groups": [
+        {
+          "label": "Men",
+          "value": 51
+        },
+        {
+          "label": "Women",
+          "value": 64
+        },
+        {
+          "label": "White",
+          "value": 51
+        },
+        {
+          "label": "Black",
+          "value": 77
+        },
+        {
+          "label": "Hispanic",
+          "value": 68
+        },
+        {
+          "label": "Asian",
+          "value": 74
+        },
+        {
+          "label": "Urban",
+          "value": 72
+        },
+        {
+          "label": "Suburban",
+          "value": 60
+        },
+        {
+          "label": "Rural",
+          "value": 41
+        }
+      ],
       "source": "Pew Research Center, 'Americans and Gun Violence' (fielded Jun 5–11, 2023, n=5,115): 58% say gun laws should be stricter (26% about right, 15% less strict). Hispanic/Asian cells are English-speakers only; Pew published no income cross-tab. https://www.pewresearch.org/politics/2023/06/28/americans-and-gun-violence/",
       "weight": 1,
       "topicStatus": "core",
@@ -535,16 +770,17 @@
     },
     {
       "id": "trade-offshoring",
-      "topicName": "Trade & Offshoring",
+      "topicName": "Trade & Tariffs",
       "category": "global",
-      "description": "Should the United States pursue open trade and global supply chains, or protect domestic industry and employment through tariffs and reshoring?",
+      "description": "Should the United States pursue open trade and global supply chains, or use tariffs and reshoring to protect domestic industry and jobs?",
       "leftAnchorLabel": "Full Free Trade",
       "rightAnchorLabel": "Total Economic Protectionism",
-      "nationalAvg": null,
-      "demographicSplits": null,
-      "source": null,
+      "nationalAvg": 34,
+      "finding": "approve of the Trump administration's tariff policies on goods imported from most countries (Oct 2026)",
+      "groups": [],
+      "source": "Pew Research Center (fielded Sep 28–Oct 4, 2026, n=5,062): 34% approve (11% strongly), 63% disapprove. A verdict on one administration's tariffs, so only a proxy for protectionism generally. https://www.pewresearch.org/wp-content/uploads/sites/20/2026/10/PP_2026.10.8_economy_report.pdf",
       "weight": 0.9,
-      "topicStatus": "archived",
+      "topicStatus": "current",
       "activeFrom": null,
       "activeUntil": null
     }

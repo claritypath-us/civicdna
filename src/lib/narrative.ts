@@ -1,4 +1,4 @@
-import type { Badge, Category, Topic } from "../types";
+import type { Badge, Category } from "../types";
 import type { TopicComparison } from "./compare";
 
 /**
@@ -23,23 +23,22 @@ const TIMEOUT_MS = 20_000;
 export const narrativeEnabled = NARRATIVE_URL !== "";
 
 export interface NarrativeRequest {
-  zip: string;
   badge: Badge;
   perCategory: Partial<Record<Category, number>>;
   rows: TopicComparison[];
 }
 
 /** Matches the Worker's documented POST body exactly. */
-function toPayload({ zip, badge, perCategory, rows }: NarrativeRequest) {
+function toPayload({ badge, perCategory, rows }: NarrativeRequest) {
   return {
-    zip,
     archetype: badge.name,
     categoryScores: perCategory,
-    topics: rows.map((r: { topic: Topic; value: number; nationalAvg: number; localAvg: number }) => ({
-      topicName: r.topic.topicName,
-      value: r.value,
-      nationalAvg: r.nationalAvg,
-      localAvg: r.localAvg,
+    topics: rows.map(({ topic, value }) => ({
+      topicName: topic.topicName,
+      value,
+      leftAnchor: topic.leftAnchorLabel,
+      rightAnchor: topic.rightAnchorLabel,
+      poll: `${topic.nationalAvg}% of Americans ${topic.finding}`,
     })),
   };
 }

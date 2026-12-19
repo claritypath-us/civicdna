@@ -29,8 +29,8 @@ export const TOPIC_SCALE = topicsJson.meta.scale;
 /** A topic can only be benchmarked if it has validated data attached. */
 export function hasBenchmark(
   topic: Topic,
-): topic is Topic & { nationalAvg: number; demographicSplits: NonNullable<Topic["demographicSplits"]> } {
-  return topic.nationalAvg != null && topic.demographicSplits != null;
+): topic is Topic & { nationalAvg: number; finding: string } {
+  return topic.nationalAvg != null && topic.finding != null;
 }
 
 export const TOPICS_WITH_BENCHMARK = TOPICS.filter(hasBenchmark);

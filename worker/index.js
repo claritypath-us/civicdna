@@ -1,7 +1,7 @@
 /**
  * civicDNA — AI narrative endpoint (Cloudflare Workers + Workers AI)
  *
- * POST { zip, archetype, categoryScores, topics:[{topicName, value, nationalAvg, localAvg}] }
+ * POST { archetype, categoryScores, topics:[{topicName, value, leftAnchor, rightAnchor, poll}] }
  *  -> 200 { narrative: string }
  *
  * The Workers AI token stays in this Worker; GitHub Pages just calls this URL.
@@ -92,13 +92,12 @@ export default {
 function buildPrompt(p) {
   const lines = [
     "You are 'civicDNA', a neutral civic-data interpreter. Write a short, data-grounded narrative of this person's political-genome profile.",
-    "Rules: neutral tone, no partisan cheerleading or slogans; cite the national and local (ZIP) averages numerically where relevant; identify where the person is an outlier vs. their community; close with a one-sentence persona line. 180-220 words total.",
-    `Geography: U.S. ZIP ${p.zip ?? "unknown"}.`,
+    "Rules: neutral tone, no partisan cheerleading or slogans; quote poll findings only as written; never subtract a poll percentage from the person's score, they measure different things; close with a one-sentence persona line. 180-220 words total.",
     `Suggested archetype (verify it against the data before using it): ${p.archetype ?? "unspecified"}.`,
-    "Issue-by-issue stance (your score 1-100; national avg; local ZIP avg):",
+    "Issue-by-issue stance (1 = left anchor, 100 = right anchor) with a related poll finding:",
     ...(p.topics ?? []).map(
       (t) =>
-        `- ${t.topicName}: ${t.value}/100 (national ${t.nationalAvg}, local ${t.localAvg})`,
+        `- ${t.topicName}: ${t.value}/100 (${t.leftAnchor} to ${t.rightAnchor}). Poll: ${t.poll}`,
     ),
     "Category basket averages (radar axes, 0-100):",
     ...Object.entries(p.categoryScores ?? {}).map(

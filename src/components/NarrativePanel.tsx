@@ -6,7 +6,6 @@ import { fetchNarrative, narrativeEnabled } from "../lib/narrative";
 interface Props {
   /** Always-available deterministic read-out; shown until/unless the AI one lands. */
   localNarrative: string;
-  zip: string;
   badge: Badge;
   perCategory: Partial<Record<Category, number>>;
   rows: TopicComparison[];
@@ -16,7 +15,6 @@ type Status = "idle" | "loading" | "done" | "error";
 
 export default function NarrativePanel({
   localNarrative,
-  zip,
   badge,
   perCategory,
   rows,
@@ -27,13 +25,13 @@ export default function NarrativePanel({
 
   // Re-fetch only when the underlying result actually changes, not on every
   // render — `rows` and `perCategory` are fresh objects each time.
-  const signature = `${zip}|${badge.id}|${rows
+  const signature = `${badge.id}|${rows
     .map((r) => `${r.topic.id}:${r.value}`)
     .join(",")}`;
 
   // Kept in a ref so `load` doesn't need the changing objects as deps.
-  const payload = useRef({ zip, badge, perCategory, rows });
-  payload.current = { zip, badge, perCategory, rows };
+  const payload = useRef({ badge, perCategory, rows });
+  payload.current = { badge, perCategory, rows };
 
   const load = useCallback((signal?: AbortSignal) => {
     setStatus("loading");

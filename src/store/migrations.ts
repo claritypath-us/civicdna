@@ -83,15 +83,19 @@ function migrateAnswers(
 /**
  * v1 -> v2 (topic framework expansion).
  *
- * Renamed ids are carried across. `trade-offshoring` has no v2 successor and
- * is deliberately LEFT IN PLACE rather than deleted: the topic is retained in
- * topics.json with topicStatus "archived", so the answer stays interpretable
- * even though it no longer feeds the composite.
+ * Renamed ids are carried across. `trade-offshoring` had no v2 successor and
+ * is deliberately LEFT IN PLACE rather than deleted, so the answer stays
+ * interpretable. The topic has since been revived under the same id and
+ * anchors, so a stored answer counts again.
  *
  * v2 -> v3 (importance rating).
  *
  * Only the salience scale changes; positions are untouched, so no composite
  * index moves. See `rescaleRating`.
+ *
+ * v3 -> v4 (ZIP and profile removal).
+ *
+ * The stored ZIP code and demographic profile are deleted.
  *
  * No unanswered topic is ever backfilled with a neutral value.
  */
@@ -99,8 +103,9 @@ export function migrateAppState(
   persisted: unknown,
   fromVersion: number,
 ): unknown {
-  const state = persisted as PersistedAppState | null;
-  if (!state || fromVersion >= 3) return persisted;
+  if (!persisted) return persisted;
+  const { zip: _zip, profile: _profile, ...state } = persisted as PersistedAppState;
+  if (fromVersion >= 3) return state;
 
   if (fromVersion >= 2) {
     // Nothing to remap ids for, but the rating scale still needs converting.

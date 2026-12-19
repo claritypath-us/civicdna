@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Answers, Profile } from "../types";
+import type { Answers } from "../types";
 import { migrateAppState } from "./migrations";
 import { withConfidence, withPosition, withSalience } from "../lib/stance";
 
@@ -8,19 +8,19 @@ export type Screen = "welcome" | "quiz" | "results";
 
 interface AppState {
   screen: Screen;
-  zip: string;
-  profile: Partial<Profile>;
   answers: Answers;
   /** Topics the user actually moved the slider on (vs. untouched = neutral default). */
   touched: Record<string, boolean>;
+  /** Topics whose answer is final. Benchmarks stay hidden until then. */
+  locked: Record<string, boolean>;
   setScreen: (screen: Screen) => void;
-  setZip: (zip: string) => void;
-  setProfile: (profile: Partial<Profile>) => void;
   setStance: (topicId: string, value: number) => void;
   /** Importance rating, 0..IMPORTANCE.max. 0 drops the question from the score. */
   setSalience: (topicId: string, value: number) => void;
   /** Optional: how certain the respondent is of their position (0..100). */
   setConfidence: (topicId: string, value: number) => void;
+  /** Freeze an answered topic's stance and rating, revealing its benchmarks. */
+  lockAnswer: (topicId: string) => void;
   reset: () => void;
 }
 
@@ -28,28 +28,33 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       screen: "welcome",
-      zip: "",
-      profile: {},
       answers: {},
       touched: {},
+      locked: {},
       setScreen: (screen) => set({ screen }),
-      setZip: (zip) => set({ zip }),
-      setProfile: (profile) => set({ profile }),
       setStance: (topicId, value) =>
-        set((s) => ({
-          answers: {
-            ...s.answers,
-            [topicId]: withPosition(s.answers[topicId], value),
-          },
-          touched: { ...s.touched, [topicId]: true },
-        })),
+        set((s) =>
+          s.locked[topicId]
+            ? s
+            : {
+                answers: {
+                  ...s.answers,
+                  [topicId]: withPosition(s.answers[topicId], value),
+                },
+                touched: { ...s.touched, [topicId]: true },
+              },
+        ),
       setSalience: (topicId, value) =>
-        set((s) => ({
-          answers: {
-            ...s.answers,
-            [topicId]: withSalience(s.answers[topicId], value),
-          },
-        })),
+        set((s) =>
+          s.locked[topicId]
+            ? s
+            : {
+                answers: {
+                  ...s.answers,
+                  [topicId]: withSalience(s.answers[topicId], value),
+                },
+              },
+        ),
       setConfidence: (topicId, value) =>
         set((s) => ({
           answers: {
@@ -57,21 +62,29 @@ export const useAppStore = create<AppState>()(
             [topicId]: withConfidence(s.answers[topicId], value),
           },
         })),
+      lockAnswer: (topicId) =>
+        set((s) =>
+          s.touched[topicId]
+            ? { locked: { ...s.locked, [topicId]: true } }
+            : s,
+        ),
       reset: () =>
-        set({ screen: "welcome", zip: "", profile: {}, answers: {}, touched: {} }),
+        set({
+          screen: "welcome",
+          answers: {},
+          touched: {},
+          locked: {},
+        }),
     }),
     {
       name: "civicdna-store",
-      version: 3,
+      version: 4,
       migrate: migrateAppState,
       // A stale `screen: "results"` from a previous session would otherwise
-      // drop a returning user straight into a dashboard for answers they may
-      // no longer have. Only resume mid-flow if the ZIP is still valid.
+      // drop a returning user into an empty dashboard.
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        if (state.screen !== "welcome" && !/^\d{5}$/.test(state.zip)) {
-          state.screen = "welcome";
-        }
+        if (Object.keys(state.answers).length === 0) state.screen = "welcome";
       },
     },
   ),

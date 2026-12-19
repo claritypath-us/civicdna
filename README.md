@@ -1,9 +1,9 @@
 # civicDNA
 
 A mobile-first civic self-assessment. You set your stance on a series of national
-issues, and the app compares each one against the national average and against a
-benchmark for your ZIP code and demographic cohort — then scores the whole thing
-into a single index with a shareable badge.
+issues, lock it in to see what a national poll found, and get the whole thing
+scored into a single index with a shareable badge. It asks for no ZIP code or
+demographic details.
 
 ## Quick start
 
@@ -14,6 +14,10 @@ npm run validate  # topic/config validation suite
 npm run build     # validate && tsc --noEmit && vite build → dist/
 npm run preview   # serve the production build
 ```
+
+Benchmarks are withheld until the respondent locks in an answer, so they cannot
+influence it. A locked stance and importance rating can only be changed by
+resetting, and the results page compares locked answers only.
 
 ## How the score works
 
@@ -117,13 +121,13 @@ templates.
 
 Placeholders available in those templates: `{score}` `{suffix}` `{scoreLabel}`
 `{badge}` `{tagline}` `{decisive}` `{decisiveLabel}` `{avgDistance}`
-`{answered}` `{total}` `{zip}` `{brand}` `{url}` `{spectrumHeadline}` `{tilt}`
+`{answered}` `{total}` `{brand}` `{url}` `{spectrumHeadline}` `{tilt}`
 `{tiltText}` `{spectrum}`. Unknown tokens render verbatim
 so a typo is visible rather than silently blank.
 
 ## Topics
 
-`src/data/topics.json` holds the issue bank: **23 active topics** across seven
+`src/data/topics.json` holds the issue bank: **25 active topics** across seven
 categories (technology, governance, global, environment, market, welfare,
 social), plus archived topics retained for historical answers.
 
@@ -139,23 +143,16 @@ Each topic may carry:
 - `dimensions` — documentation-only list of sub-axes a topic really spans, for
   a future multi-question model. No scoring logic reads it.
 
-### Demographic benchmark data
+### Poll figures
 
-Every active topic carries a real survey benchmark: `nationalAvg` (the % of the
-national public endorsing the right-anchor, more collective/regulated pole of
-that issue's spectrum), `demographicSplits` where the cited survey published
-crosstabs, and a `source` string naming the pollster, field dates, sample, and
-the exact question. Provenance lives in the `source` field — never fabricate or
-guess a figure.
+Each topic carries `nationalAvg`, a `finding` saying what that share of
+respondents answered, `groups` (the subgroup figures on hand, under the source's
+own labels; may be empty) and a `source` string. Never fabricate or guess a
+figure.
 
-Cells a survey does not publish are `null` by design and are never estimated.
-The app degrades honestly: issue cards show "not reported" for hidden subgroups,
-and cards whose survey published no crosstabs at all explain that cohort
-comparison has nothing to show.
-
-The validator enforces that `nationalAvg` and `demographicSplits` arrive
-together, that neither ships without a `source`, and that every non-null figure
-lands on the 0–100 scale.
+A poll percentage is not a position on the slider, so the app shows the two side
+by side and never subtracts one from the other. Several findings are only
+proxies for their topic; see `docs/topic-audit.md`.
 
 ## Validation
 
@@ -179,14 +176,6 @@ Anything `VITE_`-prefixed is inlined into the public bundle, so
 `VITE_NARRATIVE_TOKEN` is rate-limiting friction, **not** authentication. Real
 protection is pinning `Access-Control-Allow-Origin` in `worker/index.js` — it is
 currently `*`.
-
-## Data caveat
-
-ZIP-level benchmarks in `src/lib/zipData.ts` are **deterministic mock data**:
-national averages plus seeded per-ZIP noise and an urbanicity pull derived from
-the ZIP's first digit. They are stable per (ZIP, topic) but they are not real
-local polling. A production deployment would swap `zipDensity()` for ACS
-tract-level data.
 
 ## Deployment
 

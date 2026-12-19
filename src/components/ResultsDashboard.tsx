@@ -3,7 +3,7 @@ import type { Category } from "../types";
 import { TOPICS as topics } from "../lib/topics";
 import { CATEGORY_META, CATEGORY_ORDER } from "../lib/categories";
 import { computeGenome, computeSpectrum, computeTopicWeights } from "../lib/genome";
-import { hasExplicitRating } from "../lib/stance";
+import { hasExplicitRating, isAnswered as hasPosition } from "../lib/stance";
 import {
   BRAND,
   DECISIVENESS,
@@ -13,8 +13,7 @@ import {
   SHARE_TEMPLATE,
 } from "../lib/config";
 import { fill } from "../lib/template";
-import { compareToCohort, gapLabel, OUTLIER_GAP } from "../lib/compare";
-import { cohortLabel } from "../lib/profile";
+import { compareToPolls } from "../lib/compare";
 import {
   canShareFile,
   downloadBlob,
@@ -23,15 +22,14 @@ import {
 import { useAppStore } from "../store/useAppStore";
 import { FingerprintGem } from "./icons";
 import BadgeCard from "./BadgeCard";
-import CohortComparison from "./CohortComparison";
+import PollComparison from "./PollComparison";
 import NarrativePanel from "./NarrativePanel";
 import SpectrumPanel from "./SpectrumPanel";
 import WeightingPanel from "./WeightingPanel";
 
 export default function ResultsDashboard() {
-  const zip = useAppStore((s) => s.zip);
-  const profile = useAppStore((s) => s.profile);
   const answers = useAppStore((s) => s.answers);
+  const locked = useAppStore((s) => s.locked);
   const setScreen = useAppStore((s) => s.setScreen);
   const reset = useAppStore((s) => s.reset);
   const [copied, setCopied] = useState(false);
@@ -47,11 +45,19 @@ export default function ResultsDashboard() {
     [answers],
   );
   const badge = useMemo(() => findBadge(genome.index), [genome.index]);
+  // Only locked answers are compared: showing benchmarks against an answer
+  // that can still change would let them influence it.
   const comparison = useMemo(
-    () => compareToCohort(topics, answers, zip, profile),
-    [answers, zip, profile],
+    () =>
+      compareToPolls(
+        topics.filter((t) => locked[t.id]),
+        answers,
+      ),
+    [answers, locked],
   );
-  const cohort = useMemo(() => cohortLabel(profile), [profile]);
+  const unlockedCount = topics.filter(
+    (t) => hasPosition(answers, t.id) && !locked[t.id],
+  ).length;
 
   const activeCategories = useMemo(
     () => CATEGORY_ORDER.filter((c) => genome.perCategory[c] != null),
@@ -86,7 +92,6 @@ export default function ResultsDashboard() {
       avgDistance: genome.avgDistance,
       answered: genome.answered,
       total: genome.total,
-      zip,
       brand: BRAND.name,
       url: BRAND.shareUrl,
       spectrumHeadline: spectrum.headline,
@@ -97,7 +102,7 @@ export default function ResultsDashboard() {
         .map((b) => `${b.pct}% ${b.label.toLowerCase()}`)
         .join(", "),
     }),
-    [genome, spectrum, badge, zip],
+    [genome, spectrum, badge],
   );
 
   // Per-band override falls back to the global template.
@@ -115,20 +120,12 @@ export default function ResultsDashboard() {
     const lean = leanCategory
       ? ` with the strongest tilt toward ${CATEGORY_META[leanCategory].label.toLowerCase()}`
       : "";
-    const local = comparison.rows.length
-      ? ` You sit an average of ${comparison.avgLocalGap} pts from your ZIP ${zip} benchmark`
-      : "";
-    const out = comparison.outliers.length
-      ? `, and you are a clear outlier locally on ${comparison.outliers.length} of ${comparison.rows.length} issues.`
-      : local
-        ? "."
-        : "";
     const spread = spectrum.bands
       .filter((b) => b.count > 0)
       .map((b) => `${b.pct}% ${b.label.toLowerCase()}`)
       .join(", ");
-    return `Across the ${spectrum.answered} issues you answered you came out ${spread} — ${spectrum.tiltText}${lean}. On the combined scale that is ${SCORE.label} ${genome.index}${SCORE.suffix} at ${genome.decisive}% ${DECISIVENESS.label} — ${badge.name}: "${badge.tagline}".${local}${out}`;
-  }, [genome, spectrum, leanCategory, badge, comparison, zip]);
+    return `Across the ${spectrum.answered} issues you answered you came out ${spread} — ${spectrum.tiltText}${lean}. On the combined scale that is ${SCORE.label} ${genome.index}${SCORE.suffix} at ${genome.decisive}% ${DECISIVENESS.label} — ${badge.name}: "${badge.tagline}".`;
+  }, [genome, spectrum, leanCategory, badge]);
 
   const shareText = useMemo(
     () => fill(badge.shareText ?? SHARE_TEMPLATE, vars),
@@ -159,8 +156,6 @@ export default function ResultsDashboard() {
         decisiveCaption,
         spectrumHeadline: spectrum.headline,
         tiltText: spectrum.tiltText,
-        zip,
-        cohort,
         // One bubble per answered category: where it landed, and how much of
         // the composite it carries.
         bubbles: genome.breakdown
@@ -174,7 +169,7 @@ export default function ResultsDashboard() {
           .filter((b) => b.answered === 0)
           .map((b) => b.category),
       }),
-    [badge, genome, spectrum, zip, cohort, decisiveCaption],
+    [badge, genome, spectrum, decisiveCaption],
   );
 
   const filename = `civicdna-${badge.id}-${genome.index}.png`;
@@ -337,21 +332,23 @@ export default function ResultsDashboard() {
           topicWeights={topicWeights}
         />
 
-        <CohortComparison
-          comparison={comparison}
-          zip={zip}
-          cohort={cohort}
-          gapLabel={gapLabel}
-          outlierGap={OUTLIER_GAP}
-        />
+        {unlockedCount > 0 && (
+          <p className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-600">
+            {unlockedCount} answer{unlockedCount === 1 ? " is" : "s are"} not
+            locked in yet, so no comparison is shown for{" "}
+            {unlockedCount === 1 ? "it" : "them"}. Go back to your stances to
+            lock {unlockedCount === 1 ? "it" : "them"} in.
+          </p>
+        )}
+
+        <PollComparison rows={comparison} />
 
         {/* Narrative — deterministic locally, enriched by the Worker when configured */}
         <NarrativePanel
           localNarrative={narrative}
-          zip={zip}
           badge={badge}
           perCategory={genome.perCategory}
-          rows={comparison.rows}
+          rows={comparison}
         />
 
         {/* Share + actions */}

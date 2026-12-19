@@ -43,34 +43,26 @@ for (const t of topics) {
   if (t.topicStatus && !VALID_STATUS.includes(t.topicStatus))
     fail(`${at}: invalid topicStatus "${t.topicStatus}"`);
 
-  // §4 — partial data is worse than none: a nationalAvg with no source is an
-  // uncitable claim, and splits without an average cannot be interpreted.
-  // Demographic cells may be null (the cited survey didn't publish that
-  // subgroup) but every non-null figure must land on the scale.
+  // §4 — partial data is worse than none: a figure needs both the wording of
+  // what was asked and a citation.
   const hasAvg = t.nationalAvg != null;
-  const hasSplits = t.demographicSplits != null;
+  const hasFinding = typeof t.finding === "string" && t.finding !== "";
   const hasSource = t.source != null && t.source !== "";
-  if (hasAvg !== hasSplits)
-    fail(`${at}: nationalAvg and demographicSplits must be provided together`);
+  if (hasAvg !== hasFinding)
+    fail(`${at}: nationalAvg and finding must be provided together`);
   if (hasAvg && !hasSource)
     fail(`${at}: has nationalAvg but no source — never publish uncited figures`);
-  if (hasAvg && (t.nationalAvg < meta.scale.min || t.nationalAvg > meta.scale.max))
+  const onScale = (v) =>
+    typeof v === "number" && v >= meta.scale.min && v <= meta.scale.max;
+  if (hasAvg && !onScale(t.nationalAvg))
     fail(`${at}: nationalAvg ${t.nationalAvg} outside scale`);
 
-  let reportedCells = 0;
-  if (hasSplits) {
-    for (const [dim, entries] of Object.entries(t.demographicSplits)) {
-      if (entries == null) continue; // whole dimension unpublished
-      for (const [k, v] of Object.entries(entries)) {
-        if (v == null) continue; // single subgroup unpublished
-        reportedCells += 1;
-        if (typeof v !== "number" || v < meta.scale.min || v > meta.scale.max)
-          fail(`${at}: ${dim}.${k} = ${v} outside scale`);
-      }
+  if (!Array.isArray(t.groups)) fail(`${at}: groups must be an array`);
+  else
+    for (const g of t.groups) {
+      if (!g.label || !onScale(g.value))
+        fail(`${at}: bad group ${JSON.stringify(g)}`);
     }
-    if (reportedCells === 0)
-      warn(`${at}: benchmark attached but no demographic cell is reported — cohort comparisons will show no data`);
-  }
 }
 
 // ----------------------------------------------------------------- scale ---

@@ -23,7 +23,6 @@
 #   {avgDistance} avg points off neutral that {decisive} corresponds to
 #   {answered}    issues the user actually answered
 #   {total}       issues offered
-#   {zip}         the user's ZIP
 #   {brand}       brand.name
 #   {url}         brand.shareUrl
 #   {spectrumHeadline} dominant spectrum band, or "Evenly split"

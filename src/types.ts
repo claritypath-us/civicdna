@@ -14,38 +14,10 @@ export type Category =
  */
 export type TopicStatus = "core" | "current" | "emerging" | "archived";
 
-/**
- * Splits are deliberately nullable: a `null` cell means the cited survey did
- * not publish that subgroup's figure, and the UI says "not reported" rather
- * than inventing one. A whole dimension (`gender`, `race`, ...) may also be
- * null when the source reports none of its subgroups. Only empirically
- * verified cells are populated (see topics.json).
- */
-export type GenderSplit = { men: number | null; women: number | null };
-export type RaceSplit = {
-  white: number | null;
-  black: number | null;
-  hispanic: number | null;
-  asian: number | null;
-  native: number | null;
-};
-export type IncomeSplit = {
-  lt40k: number | null;
-  _40to80k: number | null;
-  _80to150k: number | null;
-  gt150k: number | null;
-};
-export type UrbanicitySplit = {
-  urban: number | null;
-  suburban: number | null;
-  rural: number | null;
-};
-
-export interface DemographicSplits {
-  gender: GenderSplit | null;
-  race: RaceSplit | null;
-  income: IncomeSplit | null;
-  urbanicity: UrbanicitySplit | null;
+/** One published subgroup figure, labelled with the survey's own category. */
+export interface GroupFigure {
+  label: string;
+  value: number;
 }
 
 export interface Topic {
@@ -63,10 +35,12 @@ export interface Topic {
    */
   leftAnchorLabel: string;
   rightAnchorLabel: string;
-  /** null until empirically validated. Never fabricate. */
+  /** % giving the answer in `finding`. null until validated. Never fabricate. */
   nationalAvg: number | null;
-  /** null until empirically validated. Never fabricate. */
-  demographicSplits: DemographicSplits | null;
+  /** What that share said, completing "N% of Americans ...". */
+  finding: string | null;
+  /** The same figure for the subgroups on hand; may be empty. */
+  groups: GroupFigure[];
   /** null until a real citation exists. */
   source: string | null;
   /** Salience weight within the topic's category (default 1). */
@@ -191,20 +165,6 @@ export interface AppConfig {
   share?: { text?: string };
   scoring?: ScoringConfig;
   badges: Badge[];
-}
-
-export interface LocalBenchmark extends DemographicSplits {
-  avg: number;
-}
-
-/**
- * Optional cohort tuners. Anything the user shares biases their local
- * benchmark toward that demographic split. More fields = more specific cohort.
- */
-export interface Profile {
-  gender?: keyof GenderSplit;
-  race?: keyof RaceSplit;
-  income?: keyof IncomeSplit;
 }
 
 /**

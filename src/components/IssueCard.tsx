@@ -1,17 +1,14 @@
-import type { Profile, Topic } from "../types";
+import type { Topic } from "../types";
 import { CATEGORY_META } from "../lib/categories";
-import { localBenchmark, cohortOffset } from "../lib/zipData";
 import { hasBenchmark } from "../lib/topics";
-import { cohortLabel } from "../lib/profile";
-import { MAX_DISTANCE, IMPORTANCE, SCORE } from "../lib/config";
+import { IMPORTANCE, SCORE } from "../lib/config";
+import { leanLabel } from "../lib/lean";
 import type { TopicWeightShare } from "../lib/genome";
 
 interface IssueCardProps {
   topic: Topic;
   /** How much of the composite this question carries, disclosed on the card. */
   weight: TopicWeightShare;
-  zip: string;
-  profile: Profile;
   /** Current value from the store (1..100). */
   value: number;
   /** Importance rating, 0..IMPORTANCE.max. Defaults to IMPORTANCE.default. */
@@ -20,39 +17,21 @@ interface IssueCardProps {
   ratingSet: boolean;
   /** True once the user actually moved this topic's slider. */
   touched: boolean;
+  /** True once the answer is final; only then are benchmarks shown. */
+  locked: boolean;
   index: number;
   total: number;
   onStanceChange: (value: number) => void;
   onRatingChange: (value: number) => void;
+  onLock: () => void;
 }
-
-const NEUTRAL_BAND = 4;
-
-const DEMOGRAPHIC_BARS: {
-  label: string;
-  color: string;
-  pick: (d: NonNullable<Topic["demographicSplits"]>) => number | null;
-}[] = [
-  { label: "Men", color: "#64748b", pick: (d) => d.gender?.men ?? null },
-  { label: "Women", color: "#334155", pick: (d) => d.gender?.women ?? null },
-  { label: "White", color: "#94a3b8", pick: (d) => d.race?.white ?? null },
-  { label: "Black", color: "#475569", pick: (d) => d.race?.black ?? null },
-  { label: "Hispanic", color: "#818cf8", pick: (d) => d.race?.hispanic ?? null },
-  { label: "Asian", color: "#38bdf8", pick: (d) => d.race?.asian ?? null },
-  { label: "Income under $40K", color: "#a3e635", pick: (d) => d.income?.lt40k ?? null },
-  { label: "Income $40K–$80K", color: "#84cc16", pick: (d) => d.income?._40to80k ?? null },
-  { label: "Income $80K–$150K", color: "#65a30d", pick: (d) => d.income?._80to150k ?? null },
-  { label: "Income $150K+", color: "#4d7c0f", pick: (d) => d.income?.gt150k ?? null },
-];
 
 function MiniBar({
   label,
   value,
-  color,
 }: {
   label: string;
   value: number;
-  color: string;
 }) {
   return (
     <div>
@@ -66,11 +45,8 @@ function MiniBar({
       </div>
       <div className="mt-0.5 h-1 rounded-full bg-slate-200/80">
         <div
-          className="h-full rounded-full"
-          style={{
-            width: `${Math.min(100, value)}%`,
-            backgroundColor: color,
-          }}
+          className="h-full rounded-full bg-slate-500"
+          style={{ width: `${Math.min(100, value)}%` }}
         />
       </div>
     </div>
@@ -80,39 +56,23 @@ function MiniBar({
 export default function IssueCard({
   topic,
   weight,
-  zip,
-  profile,
   value,
   rating,
   ratingSet,
   touched,
+  locked,
   index,
   total,
   onStanceChange,
   onRatingChange,
+  onLock,
 }: IssueCardProps) {
   const meta = CATEGORY_META[topic.category];
   const benchmarked = hasBenchmark(topic);
-  const local = localBenchmark(zip, topic, profile);
-  const label = cohortLabel(profile);
-  const cohortActive = cohortOffset(topic, profile).n > 0;
-
-  const splits = topic.demographicSplits;
-  const reportedBars = DEMOGRAPHIC_BARS.map((bar) => ({
-    ...bar,
-    value: splits ? bar.pick(splits) : null,
-  })).filter((bar): bar is typeof bar & { value: number } => bar.value != null);
-
-  const positionText = `of Americans lean toward "${topic.rightAnchorLabel}"`;
-  const localText = `estimated residents in your area lean toward "${topic.rightAnchorLabel}"`;
-
-  const off = value - SCORE.neutral;
-  const towardLeft = off < 0;
-  const strength = Math.round((Math.abs(off) / MAX_DISTANCE) * 100);
   const position =
-    Math.abs(off) <= NEUTRAL_BAND
+    value === SCORE.neutral
       ? `Neutral midpoint · exactly on ${SCORE.neutral}`
-      : `${strength}% toward ${towardLeft ? topic.leftAnchorLabel : topic.rightAnchorLabel}`;
+      : leanLabel(topic, value);
 
   const span = SCORE.max - SCORE.min;
   const fill = span > 0 ? ((value - SCORE.min) / span) * 100 : 0;
@@ -195,96 +155,6 @@ export default function IssueCard({
         )}
       </section>
 
-      {/* Data context panel — only rendered when real data backs it. */}
-      {benchmarked && local ? (
-        <section className="mx-5 mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <h3 className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              Data context
-            </h3>
-            <span className="text-[10px] text-slate-400">{topic.source}</span>
-          </div>
-
-          <div className="mt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              National average
-            </p>
-            <p className="mt-1 flex items-end gap-2">
-              <span className="text-2xl font-extrabold tabular-nums text-slate-900">
-                {topic.nationalAvg}%
-              </span>
-              <span className="pb-0.5 text-xs leading-tight text-slate-500">
-                {positionText}
-              </span>
-            </p>
-          </div>
-
-          <div className="mt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              Demographic breakdown
-            </p>
-            {reportedBars.length > 0 ? (
-              <>
-                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2.5">
-                  {reportedBars.map((bar) => (
-                    <MiniBar
-                      key={bar.label}
-                      label={bar.label}
-                      value={bar.value}
-                      color={bar.color}
-                    />
-                  ))}
-                </div>
-                <p className="mt-2 text-[10px] text-slate-400">
-                  Only the subgroups the cited survey reports are shown.
-                </p>
-              </>
-            ) : (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                The cited survey does not publish demographic crosstabs for
-                this issue, so there is nothing to break the national figure
-                down by.
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-3">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-teal-600" />
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-teal-700">
-                Local benchmark · ZIP {zip}
-              </p>
-            </div>
-            <p className="mt-2 flex items-end gap-2">
-              <span className="text-2xl font-extrabold tabular-nums text-teal-900">
-                {local.avg}%
-              </span>
-              <span className="pb-0.5 text-xs leading-tight text-teal-800/80">
-                {localText}
-              </span>
-            </p>
-            {label && cohortActive && (
-              <p className="mt-1.5 text-[11px] font-medium text-teal-700/80">
-                Cohort-tuned against: {label} — your local figure is blended
-                toward their published leanings on this issue.
-              </p>
-            )}
-          </div>
-        </section>
-      ) : (
-        <section className="mx-5 mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
-          <h3 className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-            Data context
-          </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-            No validated benchmark for this issue yet, so there is nothing to
-            compare you against here. Your answer is still recorded and still
-            counts toward your score — it just won't appear in the cohort
-            comparison until real survey data is attached.
-          </p>
-        </section>
-      )}
-
       {/* Stance slider */}
       <div className="px-5 pt-5">
         <div className="text-center">
@@ -305,8 +175,9 @@ export default function IssueCard({
           step={1}
           value={value}
           aria-label={`Your position on ${topic.topicName}`}
+          disabled={locked}
           onChange={(e) => onStanceChange(Number(e.target.value))}
-          className="dna-range mt-4"
+          className="dna-range mt-4 disabled:opacity-60"
           style={{
             background: `linear-gradient(to right, ${meta.accent} 0%, ${meta.accent} ${fill}%, #e2e8f0 ${fill}%, #e2e8f0 100%)`,
           }}
@@ -357,8 +228,9 @@ export default function IssueCard({
                   type="button"
                   role="radio"
                   aria-checked={active}
+                  disabled={locked}
                   onClick={() => onRatingChange(r)}
-                  className={`h-10 rounded-xl text-sm font-bold tabular-nums transition ${
+                  className={`h-11 rounded-xl disabled:cursor-not-allowed disabled:opacity-60 text-sm font-bold tabular-nums transition ${
                     active
                       ? "bg-indigo-600 text-white shadow-sm"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
@@ -384,9 +256,78 @@ export default function IssueCard({
         </div>
       )}
 
+      <div className="px-5 pt-4">
+        {locked ? (
+          <p className="rounded-xl bg-slate-100 py-3 text-center text-xs font-semibold text-slate-600">
+            Answer locked in
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={onLock}
+              disabled={!touched}
+              className="h-12 w-full rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Lock in my answer
+            </button>
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">
+              {touched
+                ? "Locking is final. You'll then see what a national poll found."
+                : "Move the slider first. Poll results are shown after you lock in."}
+            </p>
+          </>
+        )}
+      </div>
+
+      {/* Data context panel — withheld until the answer is locked, so it cannot
+          influence it. Placed below the inputs so revealing it does not move
+          them. */}
+      {!locked ? null : benchmarked ? (
+        <section className="mx-5 mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <h3 className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            What a national poll found
+          </h3>
+          <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900">
+            {topic.nationalAvg}%
+          </p>
+          <p className="text-sm leading-snug text-slate-600">
+            of Americans {topic.finding}
+          </p>
+
+          {topic.groups.length > 0 && (
+            <>
+              <p className="mt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                By group
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2.5">
+                {topic.groups.map((g) => (
+                  <MiniBar key={g.label} label={g.label} value={g.value} />
+                ))}
+              </div>
+            </>
+          )}
+          <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
+            {topic.source}
+          </p>
+        </section>
+      ) : (
+        <section className="mx-5 mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
+          <h3 className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            Data context
+          </h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            No validated poll figure for this issue yet, so there is nothing to
+            show here. Your answer is still recorded and still
+            counts toward your score — it just won't appear in the poll
+            comparison until real survey data is attached.
+          </p>
+        </section>
+      )}
+
       <footer className="px-5 pb-6 pt-4">
         <p className="flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-slate-400">
-          Saved as you drag <span aria-hidden>↓</span> scroll for the next issue
+          <span aria-hidden>↓</span> Scroll for the next issue
         </p>
       </footer>
     </article>
